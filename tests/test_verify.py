@@ -246,6 +246,32 @@ class VerifyTests(unittest.TestCase):
         self.edit_pdf(add_color_key_mask)
         self.assertEqual(self.findings([self.first]), [("unsupported_image", 1)])
 
+    def test_findings_omit_unrecognized_names_from_pdf_data(self):
+        marker = "SyntheticPrivateName"
+
+        def append_operator(page, writer):
+            stream = DecodedStreamObject()
+            stream.set_data(
+                page.get_contents().get_data() + b"\n" + marker.encode("ascii")
+            )
+            page.replace_contents(stream)
+
+        def add_image_attribute(page, writer):
+            xobjects = page["/Resources"]["/XObject"]
+            image = xobjects[next(iter(xobjects))]
+            image[NameObject(f"/{marker}")] = NumberObject(1)
+
+        for edit, code in (
+            (append_operator, "unsupported_content"),
+            (add_image_attribute, "unsupported_image"),
+        ):
+            with self.subTest(code=code):
+                self.write_pdf([self.first])
+                self.edit_pdf(edit)
+                report = verify(self.pdf, [self.first])
+                self.assertEqual([item["code"] for item in report["findings"]], [code])
+                self.assertNotIn(marker, json.dumps(report))
+
     def test_transparent_original_is_rejected(self):
         transparent = self.folder / "transparent.png"
         Image.new("RGBA", (13, 17), (11, 92, 176, 128)).save(transparent)

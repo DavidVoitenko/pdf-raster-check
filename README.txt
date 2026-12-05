@@ -41,9 +41,15 @@ finding has a code, a page number when applicable, and a message. The exit
 status is 0 for a match, 1 for a failed verification (including an unsupported
 or unreadable PDF or PNG), and 2 for an invalid command or manifest.
 
+JSON findings omit input filenames and local paths. Verification is read-only.
+PDF author metadata stays embedded in the source PDF after verification.
+
 Run pdf-raster-check --guide ru for a localized guide. The 15 quick starts
 cover en, ru, uk, es, pt, de, fr, it, pl, nl, sv, tr, hi, fil, and id.
 Run python -m unittest discover -s tests with the demo extra for tests.
 
 Adapted from the author's image-only book packaging checks.
 MIT license. Published by Davyd Voitenko.
+
+The GitHub Actions python-source artifact is the distribution tarball. Its
+filesystem ownership and timestamps are normalized before upload.

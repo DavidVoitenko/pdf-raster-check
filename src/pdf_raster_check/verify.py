@@ -5,7 +5,7 @@ from copy import copy
 from io import SEEK_END
 from math import isclose, isfinite, ulp
 from pathlib import Path
-from typing import TypedDict
+from typing import LiteralString, TypedDict
 from zlib import error as ZlibError
 
 from PIL import Image
@@ -36,9 +36,10 @@ class VerificationReport(TypedDict):
 
 
 class Unsupported(ValueError):
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: LiteralString) -> None:
         super().__init__(message)
         self.code = code
+        self.message = message
 
 
 Matrix = tuple[float, float, float, float, float, float]
@@ -238,9 +239,8 @@ def _drawn_image(page, reader: PdfReader) -> tuple[NameObject, Matrix]:
         ):
             image = args[0], ctm
         else:
-            operator = op.decode("ascii", "backslashreplace")
             raise Unsupported(
-                "unsupported_content", f"Unsupported page operator: {operator}."
+                "unsupported_content", "The page uses an unsupported content operator."
             )
 
     if stack or in_text or image is None:
@@ -284,10 +284,8 @@ def _image_stream(page, name: NameObject) -> tuple[StreamObject, tuple[int, int]
             "unsupported_image", "The drawn object must be an image XObject."
         )
 
-    extra_keys = set(stream) - IMAGE_KEYS
-    if extra_keys:
-        keys = ", ".join(sorted(extra_keys))
-        raise Unsupported("unsupported_image", f"Unsupported image attributes: {keys}.")
+    if stream.keys() - IMAGE_KEYS:
+        raise Unsupported("unsupported_image", "The image uses unsupported attributes.")
     image_mask = _entry(stream, "/ImageMask")
     if image_mask is not None and not (
         isinstance(image_mask, BooleanObject) and image_mask.value is False
@@ -420,9 +418,15 @@ def _verify_page(page, reader: PdfReader, original: Path, number: int) -> list[F
     try:
         size, expected = _read_original(original)
     except Unsupported as error:
-        return [{"code": error.code, "page": number, "message": str(error)}]
-    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
-        return [{"code": "invalid_original", "page": number, "message": str(error)}]
+        return [{"code": error.code, "page": number, "message": error.message}]
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return [
+            {
+                "code": "invalid_original",
+                "page": number,
+                "message": "The PNG original could not be opened or decoded.",
+            }
+        ]
 
     try:
         annotations = _entry(page, "/Annots")
@@ -477,9 +481,15 @@ def _verify_page(page, reader: PdfReader, original: Path, number: int) -> list[F
                 )
         return findings
     except Unsupported as error:
-        return [{"code": error.code, "page": number, "message": str(error)}]
-    except PDF_READ_ERRORS as error:
-        return [{"code": "invalid_page", "page": number, "message": str(error)}]
+        return [{"code": error.code, "page": number, "message": error.message}]
+    except PDF_READ_ERRORS:
+        return [
+            {
+                "code": "invalid_page",
+                "page": number,
+                "message": "The PDF page data could not be read or decoded.",
+            }
+        ]
 
 
 def verify(pdf: Path, originals: Sequence[Path]) -> VerificationReport:
@@ -521,7 +531,13 @@ def verify(pdf: Path, originals: Sequence[Path]) -> VerificationReport:
                     )
                 )
     except Unsupported as error:
-        findings.append({"code": error.code, "page": None, "message": str(error)})
-    except PDF_READ_ERRORS as error:
-        findings.append({"code": "invalid_pdf", "page": None, "message": str(error)})
+        findings.append({"code": error.code, "page": None, "message": error.message})
+    except PDF_READ_ERRORS:
+        findings.append(
+            {
+                "code": "invalid_pdf",
+                "page": None,
+                "message": "The PDF could not be opened or parsed.",
+            }
+        )
     return {"ok": not findings, "pages": pages, "findings": findings}

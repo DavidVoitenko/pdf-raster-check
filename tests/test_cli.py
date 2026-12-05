@@ -25,6 +25,31 @@ class CliTests(unittest.TestCase):
                     self.assertIs(report["ok"], result == 0)
                     self.assertEqual(report["pages"], 2)
 
+    def test_json_findings_omit_paths_of_missing_inputs(self):
+        marker = "synthetic-private-name"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / marker
+            runpy.run_path(str(SAMPLE))["generate"](root)
+            for pdf, png, code, page in (
+                (f"{marker}.pdf", "page-01.png", "invalid_pdf", None),
+                ("book.pdf", f"{marker}.png", "invalid_original", 1),
+            ):
+                args = [
+                    "--json",
+                    str(root / pdf),
+                    str(root / png),
+                    str(root / "page-02.png"),
+                ]
+                with self.subTest(code=code), redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(args), 1)
+                    report = json.loads(output.getvalue())
+                    self.assertFalse(report["ok"])
+                    self.assertEqual(
+                        [(item["code"], item["page"]) for item in report["findings"]],
+                        [(code, page)],
+                    )
+                    self.assertNotIn(marker, output.getvalue())
+
     def test_guides_are_installed_and_match_the_cli(self):
         for language in LANGUAGES:
             with (
