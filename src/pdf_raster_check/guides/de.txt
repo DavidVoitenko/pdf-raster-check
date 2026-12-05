@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Prüfe ein reines Bild-PDF anhand deiner ursprünglichen PNG-Seiten in der angegebenen Reihenfolge. Das Tool vergleicht die dekodierten Pixel und bestätigt, dass jede Seite genau ein ungedrehtes, nicht zugeschnittenes, seitenfüllendes Bild enthält. Bei einer fehlgeschlagenen Prüfung werden die Seitenzahl und der Grund angegeben.
+
+Probiere das Beispiel nach der Installation der Demo-Abhängigkeiten aus einem geklonten Repository aus:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Verwende --pages-from für eine lange Reihe und --json zur Automatisierung. Das Tool unterstützt einfache, deckende Rasterseiten. Prüfdokumente mit Vektor- oder Textüberlagerungen, Transparenz oder komplexen Seitengrafiken liegen außerhalb des Umfangs.
+
+Installationsanleitung, unterstütztes PDF-Profil und Exit-Codes findest du in README.txt.

@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Verifiera en PDF som bara innehåller bilder mot dina ursprungliga PNG-sidor i den angivna ordningen. Verktyget kontrollerar de avkodade pixlarna och bekräftar att varje sida visar en enda oroterad, obeskuren bild som täcker hela sidan. Om en kontroll misslyckas anger rapporten sidnummer och orsak.
+
+Prova exemplet efter att du har installerat demoberoendena från en klonad kodkopia:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Använd --pages-from för en lång serie och --json för automatisering. Verktyget stöder enkla, ogenomskinliga rasterbilder på sidorna. Kontrollfiler med vektorgrafik eller textöverlägg, transparens eller komplex sidgrafik ligger utanför omfattningen.
+
+Se README.txt för installation, PDF-profilen som stöds och slutkoder.

@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Yalnızca görüntü içeren bir PDF'yi, sağlanan sıradaki özgün PNG sayfalarıyla karşılaştırarak doğrulayın. Araç, çözümlenen pikselleri denetler ve her sayfada döndürülmemiş, kırpılmamış, sayfanın tamamını kaplayan tek bir görüntü bulunduğunu doğrular. Denetim başarısız olursa sayfa numarası ve nedeni bildirilir.
+
+Demo bağımlılıklarını kurduktan sonra klonlanmış depodaki örneği deneyin:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Uzun diziler için --pages-from, otomasyon için --json kullanın. Araç, basit ve opak raster sayfaları destekler. Vektör veya metin katmanları, saydamlık ya da karmaşık sayfa grafikleri içeren dosyalar bu kapsamın dışındadır.
+
+Kurulum, desteklenen PDF profili ve çıkış kodları için README.txt dosyasına bakın.

@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Zweryfikuj PDF zawierający wyłącznie obrazy, porównując go z oryginalnymi stronami PNG w podanej kolejności. Narzędzie sprawdza zdekodowane piksele i potwierdza, że na każdej stronie znajduje się jeden nieobrócony, nieprzycięty obraz na całą stronę. Jeśli kontrola się nie powiedzie, podaje numer strony i przyczynę.
+
+Po zainstalowaniu zależności demonstracyjnych wypróbuj przykład ze sklonowanego repozytorium:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+W przypadku długich serii użyj --pages-from, a do automatyzacji — --json. Narzędzie obsługuje proste, nieprzezroczyste strony rastrowe. Zakres nie obejmuje plików z nakładkami wektorowymi lub tekstowymi, przezroczystością ani złożoną grafiką strony.
+
+Instrukcje instalacji, obsługiwany profil PDF i kody wyjścia znajdziesz w README.txt.

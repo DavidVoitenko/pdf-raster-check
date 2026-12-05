@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Verifica un PDF compuesto únicamente por imágenes frente a las páginas PNG originales, en el orden indicado. Comprueba los píxeles decodificados y confirma que cada página dibuja una sola imagen sin rotar, recortar ni dejar márgenes: ocupa la página completa. Si una comprobación falla, el informe indica el número de página y el motivo.
+
+Prueba el ejemplo después de instalar las dependencias de demostración desde un repositorio clonado:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Usa --pages-from para una serie larga y --json para automatizar el proceso. La herramienta admite páginas ráster opacas sencillas. No admite pruebas con gráficos vectoriales o superposiciones de texto, transparencia ni gráficos complejos en las páginas.
+
+Consulta README.txt para la instalación, el perfil de PDF admitido y los códigos de salida.

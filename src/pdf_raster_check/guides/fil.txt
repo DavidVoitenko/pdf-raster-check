@@ -1,0 +1,11 @@
+PDF Raster Check
+
+I-verify ang image-only na PDF laban sa mga orihinal na PNG page ayon sa ibinigay na pagkakasunod-sunod. Sinusuri ng tool ang mga na-decode na pixel at tinitiyak na iisang hindi iniikot, hindi kino-crop, at buong-pahinang larawan ang iginuguhit sa bawat page. Kapag pumalya ang pagsusuri, makikita ng reviewer ang numero ng page at dahilan.
+
+Subukan ang sample mula sa na-clone na repository pagkatapos i-install ang mga demo dependency:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Gamitin ang --pages-from para sa mahabang serye at --json para sa automation. Sinusuportahan ng tool ang simple at opaque na raster page. Hindi saklaw nito ang mga proof na may vector o text overlay, transparency, o kumplikadong graphics sa page.
+
+Tingnan ang README.txt para sa pag-install, suportadong PDF profile, at mga exit code.

@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Controleer een PDF met uitsluitend afbeeldingen aan de hand van de oorspronkelijke PNG-pagina’s, in de opgegeven volgorde. De tool controleert de gedecodeerde pixels en bevestigt dat elke pagina één ongedraaide, niet-bijgesneden afbeelding over de volledige pagina weergeeft. Als een controle mislukt, vermeldt het rapport het paginanummer en de reden.
+
+Probeer het voorbeeld nadat je de demo-afhankelijkheden vanuit een gekloonde repository hebt geïnstalleerd:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Gebruik --pages-from voor een lange reeks en --json voor automatisering. De tool ondersteunt eenvoudige, ondoorzichtige rasterpagina’s. Proefbestanden met vector- of tekstoverlays, transparantie of complexe paginagrafiek vallen buiten het bereik.
+
+Zie README.txt voor installatie, het ondersteunde PDF-profiel en exitcodes.

@@ -1,0 +1,11 @@
+PDF Raster Check
+
+Verifikasi PDF yang hanya berisi gambar dengan membandingkannya terhadap halaman PNG asli sesuai urutan yang diberikan. Alat ini memeriksa piksel hasil dekode dan memastikan setiap halaman menampilkan satu gambar penuh halaman yang tidak diputar maupun dipotong. Jika pemeriksaan gagal, peninjau mendapat nomor halaman dan alasannya.
+
+Coba contoh dari repositori hasil kloning setelah menginstal dependensi demo:
+  python examples/make_demo.py demo
+  pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+
+Gunakan --pages-from untuk rangkaian panjang dan --json untuk otomasi. Alat ini mendukung halaman raster sederhana yang opak. Proof dengan overlay vektor atau teks, transparansi, atau grafis halaman yang kompleks berada di luar cakupan.
+
+Lihat README.txt untuk petunjuk instalasi, profil PDF yang didukung, dan kode keluar.
