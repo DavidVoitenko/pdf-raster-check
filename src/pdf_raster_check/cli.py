@@ -20,11 +20,11 @@ def _pages_from(manifest: Path) -> list[Path]:
         raw = handle.read(_MAX_MANIFEST_BYTES + 1)
     if len(raw) > _MAX_MANIFEST_BYTES:
         raise ValueError("page manifest exceeds 1 MB")
-    pages = [
-        manifest.parent / line
-        for line in raw.decode("utf-8-sig").splitlines()
-        if line.strip()
-    ]
+    paths = raw.decode("utf-8-sig")
+    if "\0" in paths:
+        raise ValueError("page manifest contains a NUL in a path")
+    lines = paths.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    pages = [manifest.parent / line for line in lines if line.strip()]
     if not pages:
         raise ValueError("page manifest has no paths")
     return pages
@@ -63,7 +63,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--json", action="store_true", help="print a JSON verification report"
     )
-    args = parser.parse_args(argv)
+    arguments = sys.argv[1:] if argv is None else argv
+    # Treat arguments after -- as literal paths, even when they start with a dash.
+    separator = arguments.index("--") if "--" in arguments else len(arguments)
+    args = parser.parse_intermixed_args(arguments[:separator])
+    literal_paths = iter(map(Path, arguments[separator + 1 :]))
+    if args.pdf is None:
+        args.pdf = next(literal_paths, None)
+    args.images.extend(literal_paths)
     try:
         if args.guide:
             guide = files("pdf_raster_check.guides").joinpath(f"{args.guide}.txt")

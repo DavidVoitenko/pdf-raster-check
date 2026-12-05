@@ -171,6 +171,27 @@ class VerifyTests(unittest.TestCase):
         self.edit_pdf(lambda page, writer: page.rotate(90))
         self.assertEqual(self.findings([self.first]), [("unsupported_geometry", 1)])
 
+    def test_page_boxes_accept_either_pair_of_diagonal_corners(self):
+        self.write_pdf([self.first])
+
+        def reverse_corners(page, writer):
+            left, bottom, right, top = page.mediabox
+            page.mediabox = RectangleObject((right, bottom, left, top))
+            page.cropbox = RectangleObject((left, top, right, bottom))
+
+        self.edit_pdf(reverse_corners)
+        self.assertTrue(verify(self.pdf, [self.first])["ok"])
+
+    def test_crop_box_enclosing_media_box_has_no_effect(self):
+        self.write_pdf([self.first])
+
+        def enlarge_crop_box(page, writer):
+            left, bottom, right, top = page.mediabox
+            page.cropbox = RectangleObject((left - 6, bottom - 6, right + 6, top + 6))
+
+        self.edit_pdf(enlarge_crop_box)
+        self.assertTrue(verify(self.pdf, [self.first])["ok"])
+
     def test_vector_text_and_second_image_painting_are_rejected(self):
         after = {
             "rectangle": lambda pdf, width, height: pdf.rect(
@@ -239,6 +260,15 @@ class VerifyTests(unittest.TestCase):
             self.findings([self.folder / "missing.png"]), [("invalid_original", 1)]
         )
 
+    def test_truncated_png_trailer_is_rejected(self):
+        self.write_pdf([self.first])
+        original_bytes = self.first.read_bytes()
+        for missing_bytes in (1, 12):
+            with self.subTest(missing_bytes=missing_bytes):
+                damaged = self.folder / "damaged.png"
+                damaged.write_bytes(original_bytes[:-missing_bytes])
+                self.assertEqual(self.findings([damaged]), [("invalid_original", 1)])
+
     def test_clipping_and_marked_content_are_rejected(self):
         for operators in (b"0 0 50 50 re W n\n", b"/Artifact BMC\nEMC\n"):
             with self.subTest(operators=operators):
@@ -279,26 +309,37 @@ class VerifyTests(unittest.TestCase):
             lines += b"\x01" + row[:3]
             lines += bytes((sample - left) % 256 for sample, left in zip(row[3:], row))
 
-        for fixture, columns, scanlines, expected in (
-            ("valid", width, lines, None),
-            ("wrong columns", width - 1, lines, ("unsupported_image", 1)),
-            ("short final row", width, lines[:-1], ("invalid_page", 1)),
+        for fixture, columns, scanlines, indirect, expected in (
+            ("valid", width, lines, False, None),
+            ("indirect parameters", width, lines, True, None),
+            ("wrong columns", width - 1, lines, False, ("unsupported_image", 1)),
+            ("short final row", width, lines[:-1], False, ("invalid_page", 1)),
         ):
             with self.subTest(fixture=fixture):
                 self.write_pdf([self.first], use_ascii85=False)
 
-                def set_predictor(page, writer):
+                def set_predictor(
+                    page,
+                    writer,
+                    columns=columns,
+                    scanlines=scanlines,
+                    indirect=indirect,
+                ):
                     xobjects = page["/Resources"]["/XObject"]
                     image = xobjects[next(iter(xobjects))]
                     image.set_data(bytes(scanlines))
-                    image[NameObject("/DecodeParms")] = DictionaryObject(
-                        {
-                            NameObject("/Predictor"): NumberObject(15),
-                            NameObject("/Columns"): NumberObject(columns),
-                            NameObject("/Colors"): NumberObject(3),
-                            NameObject("/BitsPerComponent"): NumberObject(8),
-                        }
-                    )
+                    params = DictionaryObject()
+                    for field, value in (
+                        ("/Predictor", 15),
+                        ("/Columns", columns),
+                        ("/Colors", 3),
+                        ("/BitsPerComponent", 8),
+                    ):
+                        number = NumberObject(value)
+                        params[NameObject(field)] = (
+                            writer._add_object(number) if indirect else number
+                        )
+                    image[NameObject("/DecodeParms")] = params
 
                 self.edit_pdf(set_predictor)
                 if expected is None:

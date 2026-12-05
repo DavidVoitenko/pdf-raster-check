@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from copy import copy
+from io import SEEK_END
 from math import isclose, isfinite, ulp
 from pathlib import Path
 from typing import TypedDict
@@ -44,6 +45,7 @@ Matrix = tuple[float, float, float, float, float, float]
 IDENTITY: Matrix = (1, 0, 0, 1, 0, 0)
 RATIO_TOLERANCE = 0.00001
 MAX_EDGE_TOLERANCE = 0.001  # PDF points
+PNG_IEND = b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"  # Empty chunk and its CRC.
 LOSSLESS_FILTERS = ((), ("/FlateDecode",), ("/ASCII85Decode", "/FlateDecode"))
 IMAGE_KEYS = {
     "/Type",
@@ -92,8 +94,10 @@ def _number(value) -> float:
 def _box(value) -> tuple[float, float, float, float]:
     if not isinstance(value, ArrayObject) or len(value) != 4:
         raise ValueError("Expected a four-number PDF page box.")
-    left, bottom, right, top = map(_number, value)
-    if right <= left or top <= bottom:
+    x1, y1, x2, y2 = map(_number, value)
+    left, right = sorted((x1, x2))
+    bottom, top = sorted((y1, y2))
+    if right == left or top == bottom:
         raise ValueError("Expected a positive PDF page box.")
     return left, bottom, right, top
 
@@ -110,8 +114,17 @@ def _page_bounds(page) -> tuple[float, float, float, float]:
             "unsupported_geometry", "The page must use the default PDF point size."
         )
     media = _box(_entry(page, "/MediaBox"))
-    if "/CropBox" in page and _box(_entry(page, "/CropBox")) != media:
-        raise Unsupported("geometry_mismatch", "The CropBox differs from the MediaBox.")
+    if "/CropBox" in page:
+        left, bottom, right, top = media
+        crop_left, crop_bottom, crop_right, crop_top = _box(_entry(page, "/CropBox"))
+        # A CropBox that extends beyond the MediaBox is clipped to its bounds.
+        if (
+            crop_left > left
+            or crop_bottom > bottom
+            or crop_right < right
+            or crop_top < top
+        ):
+            raise Unsupported("geometry_mismatch", "The CropBox clips the MediaBox.")
     return media
 
 
@@ -326,26 +339,43 @@ def _read_image_samples(
     # pypdf can pad incomplete predictor rows. Check their length before decoding.
     if len(without_predictor.get_data()) != stride * size[1]:
         raise ValueError("The PNG predictor data has an unexpected byte count.")
-    return copy(stream).get_data()
+    with_predictor = copy(stream)
+    params = stream["/DecodeParms"]
+    # Pass direct values to pypdf after validation has resolved the references.
+    with_predictor[NameObject("/DecodeParms")] = DictionaryObject(
+        {key: params[key] for key in params}
+    )
+    return with_predictor.get_data()
 
 
 def _read_original(original: Path) -> tuple[tuple[int, int], bytes]:
-    with original.open("rb") as source, Image.open(source) as image:
-        if image.format != "PNG" or getattr(image, "n_frames", 1) != 1:
-            raise Unsupported(
-                "unsupported_original", "Expected a single-frame PNG original."
-            )
-        source.seek(24)  # The PNG IHDR chunk stores its sample depth at this byte.
-        if source.read(1) not in (b"\x01", b"\x02", b"\x04", b"\x08"):
-            raise Unsupported(
-                "unsupported_original", "Expected a PNG with at most 8 bits per sample."
-            )
-        if "A" in image.getbands() or "transparency" in image.info:
-            if image.convert("RGBA").getchannel("A").getextrema() != (255, 255):
+    with original.open("rb") as source:
+        with Image.open(source) as image:
+            if image.format != "PNG" or getattr(image, "n_frames", 1) != 1:
+                raise Unsupported(
+                    "unsupported_original", "Expected a single-frame PNG original."
+                )
+            source.seek(24)  # The PNG IHDR chunk stores its sample depth at this byte.
+            if source.read(1) not in (b"\x01", b"\x02", b"\x04", b"\x08"):
+                raise Unsupported(
+                    "unsupported_original",
+                    "Expected a PNG with at most 8 bits per sample.",
+                )
+            image.verify()
+        # Pillow verifies the checksums up to the IEND header, skipping its CRC.
+        source.seek(-len(PNG_IEND), SEEK_END)
+        if source.read(len(PNG_IEND)) != PNG_IEND:
+            raise ValueError("The PNG original has an invalid IEND trailer.")
+        with Image.open(source) as image:
+            has_alpha = "A" in image.getbands() or "transparency" in image.info
+            if has_alpha and image.convert("RGBA").getchannel("A").getextrema() != (
+                255,
+                255,
+            ):
                 raise Unsupported(
                     "unsupported_original", "The PNG original must be opaque."
                 )
-        return image.size, image.convert("RGB").tobytes()
+            return image.size, image.convert("RGB").tobytes()
 
 
 def _has_full_placement(
