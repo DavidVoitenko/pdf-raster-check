@@ -1,11 +1,18 @@
-PDF Raster Check
+Vérification du raster PDF
+===========================
 
-Vérifiez un PDF composé uniquement d’images à partir de vos pages PNG d’origine, dans l’ordre fourni. L’outil compare les pixels décodés et confirme que chaque page affiche une seule image non pivotée, non recadrée et couvrant toute la page. En cas d’échec, le rapport indique le numéro de page et la raison.
+Vérifiez un PDF composé uniquement d’images en le comparant à vos pages PNG d’origine, dans l’ordre. Le rapport indique le numéro de page et la raison d’un échec.
 
-Essayez l’exemple après avoir installé les dépendances de démonstration depuis un dépôt cloné :
+Installer et essayer
+--------------------
+Python 3.11 ou ultérieur est requis. Dans un environnement virtuel, installez depuis le répertoire source avec `python -m pip install .` ou un fichier wheel téléchargé avec `python -m pip install ./FILE.whl`. Pour lancer l’exemple synthétique, installez depuis les sources avec `python -m pip install ".[demo]"`. Le générateur est dans l’archive source et le dépôt.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Utilisez --pages-from pour une longue série et --json pour l’automatisation. L’outil prend en charge les pages raster opaques simples. Les épreuves avec des éléments vectoriels ou des superpositions de texte, de la transparence ou des graphiques complexes dans les pages ne sont pas prises en charge.
+Lire les résultats
+------------------
+L’exemple conforme réussit. Celui dont les pages sont réordonnées renvoie le code 1 et indique les pages concernées. Utilisez `--pages-from` pour une longue série contenant un chemin UTF-8 par ligne. Les chemins relatifs partent du répertoire du manifeste.
 
-Consultez README.txt pour l’installation, le profil PDF pris en charge et les codes de sortie.
+Le profil pris en charge place une image opaque pleine page sur chaque page. Il compare les échantillons décodés et leur placement, sans vérifier le rendu avec gestion des couleurs ni supprimer les métadonnées d’auteur intégrées. Vérifiez séparément les métadonnées avant de partager un PDF. Le code 0 indique une correspondance, 1 un échec et 2 une utilisation ou un manifeste invalide.

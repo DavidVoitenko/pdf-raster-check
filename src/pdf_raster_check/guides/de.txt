@@ -1,11 +1,18 @@
-PDF Raster Check
+PDF-Rasterprüfung
+=================
 
-Prüfe ein reines Bild-PDF anhand deiner ursprünglichen PNG-Seiten in der angegebenen Reihenfolge. Das Tool vergleicht die dekodierten Pixel und bestätigt, dass jede Seite genau ein ungedrehtes, nicht zugeschnittenes, seitenfüllendes Bild enthält. Bei einer fehlgeschlagenen Prüfung werden die Seitenzahl und der Grund angegeben.
+Prüfen Sie ein reines Bild-PDF gegen Ihre PNG-Originalseiten in der richtigen Reihenfolge. Der Bericht nennt Seitennummer und Grund einer fehlgeschlagenen Prüfung.
 
-Probiere das Beispiel nach der Installation der Demo-Abhängigkeiten aus einem geklonten Repository aus:
+Installieren und ausprobieren
+-----------------------------
+Erfordert Python 3.11 oder neuer. Installieren Sie in einer virtuellen Umgebung aus dem Quellverzeichnis mit `python -m pip install .` oder mit einem heruntergeladenen Wheel per `python -m pip install ./FILE.whl`. Für das synthetische Beispiel installieren Sie aus dem Quellcode `python -m pip install ".[demo]"`. Der Beispielgenerator ist im Quellarchiv und Repository enthalten.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Verwende --pages-from für eine lange Reihe und --json zur Automatisierung. Das Tool unterstützt einfache, deckende Rasterseiten. Prüfdokumente mit Vektor- oder Textüberlagerungen, Transparenz oder komplexen Seitengrafiken liegen außerhalb des Umfangs.
+Ergebnisse lesen
+----------------
+Das übereinstimmende Beispiel besteht. Das umsortierte Beispiel liefert Exit-Status 1 und nennt die betroffenen Seiten. Verwenden Sie `--pages-from` für eine längere Reihe mit einem UTF-8-Pfad je Zeile. Relative Pfade beginnen im Manifestverzeichnis.
 
-Installationsanleitung, unterstütztes PDF-Profil und Exit-Codes findest du in README.txt.
+Das unterstützte Profil zeichnet pro Seite ein undurchsichtiges ganzseitiges Bild. Es vergleicht dekodierte Bilddaten und Platzierung, prüft aber weder farbverwaltete Darstellung noch entfernt es eingebettete Autorenmetadaten. Prüfen Sie Metadaten separat, bevor Sie ein PDF teilen. Exit-Status 0 bedeutet Übereinstimmung, 1 fehlgeschlagene Prüfung und 2 ungültige Verwendung oder ungültiges Manifest.

@@ -1,11 +1,18 @@
-PDF Raster Check
+Verifica raster PDF
+===================
 
-Verifica un PDF composto solo da immagini rispetto alle pagine PNG originali, nell’ordine fornito. Lo strumento controlla i pixel decodificati e conferma che ogni pagina contenga una sola immagine non ruotata, non ritagliata e a pagina intera. Se un controllo non riesce, il rapporto indica il numero della pagina e il motivo.
+Verifica un PDF composto solo da immagini rispetto alle pagine PNG originali, nell'ordine. Il rapporto indica il numero di pagina e il motivo del mancato superamento del controllo.
 
-Dopo aver installato le dipendenze demo da un repository clonato, prova l’esempio:
+Installazione e prova
+---------------------
+Richiede Python 3.11 o versioni successive. In un ambiente virtuale, usa `python -m pip install .` dalla directory sorgente oppure `python -m pip install ./FILE.whl` per un wheel scaricato. Installa `python -m pip install ".[demo]"` dai sorgenti per eseguire l'esempio sintetico. Il generatore di esempi si trova nell'archivio sorgente e nel repository.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Usa --pages-from per una serie lunga e --json per l’automazione. Lo strumento supporta semplici pagine raster opache. Le prove con grafica vettoriale o sovrapposizioni di testo, trasparenza o grafica complessa nelle pagine non rientrano nell’ambito previsto.
+Leggi i risultati
+-----------------
+L'esempio corrispondente supera il controllo. Quello riordinato restituisce il codice di uscita 1 e segnala le pagine interessate. Usa `--pages-from` per una serie più lunga, con un percorso UTF-8 per riga. I percorsi relativi partono dalla directory del manifest.
 
-Consulta README.txt per l’installazione, il profilo PDF supportato e i codici di uscita.
+Il profilo supportato disegna un'immagine opaca a pagina intera per ogni pagina. Confronta i campioni dell'immagine decodificata e il posizionamento. Non controlla l'aspetto con gestione del colore né rimuove i metadati incorporati dell'autore. Controlla separatamente i metadati prima di condividere un PDF. Il codice di uscita 0 indica una corrispondenza, 1 una verifica non superata e 2 un uso non valido o un manifest non valido.

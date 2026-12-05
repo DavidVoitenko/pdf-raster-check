@@ -1,6 +1,12 @@
 PDF RASTER CHECK
 ================
 
+Download the wheel or source archive from the latest release.
+  https://github.com/DavidVoitenko/pdf-raster-check/releases/latest
+
+Read the full guides in 15 languages.
+  https://github.com/DavidVoitenko/pdf-raster-check/tree/main/src/pdf_raster_check/guides
+
 Check the PDF you received against your original PNG pages. The report tells
 you which page fails and why. It compares decoded image pixels and verifies
 the placement and order of straightforward image-only pages.
@@ -8,6 +14,9 @@ the placement and order of straightforward image-only pages.
 Install and try
 ---------------
 Requires Python 3.11 or later. Run inside a Python virtual environment.
+To install a downloaded wheel, use `python -m pip install ./FILE.whl`.
+Replace FILE.whl with the downloaded filename.
+The repository and source archive contain the example files.
 
   git clone https://github.com/DavidVoitenko/pdf-raster-check.git
   cd pdf-raster-check
@@ -16,10 +25,10 @@ Requires Python 3.11 or later. Run inside a Python virtual environment.
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
   pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-The first command verifies the two synthetic pages. The reordered PDF fails
+The matching PDF verification exits 0. The reordered PDF check exits 1 and fails
 on both pages. Normal users can install with python -m pip install . and use
 their own PDF and PNG files. The demo extra is for generating fixtures and
-running the tests.
+running the tests. Normal verification uses pypdf and Pillow.
 
 Page profiles and reports
 -------------------------

@@ -1,11 +1,18 @@
 PDF Raster Check
+================
 
-Zweryfikuj PDF zawierający wyłącznie obrazy, porównując go z oryginalnymi stronami PNG w podanej kolejności. Narzędzie sprawdza zdekodowane piksele i potwierdza, że na każdej stronie znajduje się jeden nieobrócony, nieprzycięty obraz na całą stronę. Jeśli kontrola się nie powiedzie, podaje numer strony i przyczynę.
+Sprawdź kolejność stron PDF z samymi obrazami, porównując je z oryginalnymi stronami PNG. Raport podaje numer strony i przyczynę niepowodzenia.
 
-Po zainstalowaniu zależności demonstracyjnych wypróbuj przykład ze sklonowanego repozytorium:
+Instalacja i pierwsze użycie
+----------------------------
+Wymagany Python 3.11 lub nowszy. W środowisku wirtualnym użyj `python -m pip install .` w katalogu źródłowym albo `python -m pip install ./FILE.whl` dla pobranego wheel. Aby uruchomić syntetyczny przykład, zainstaluj ze źródeł `python -m pip install ".[demo]"`. Generator jest w archiwum i repozytorium.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-W przypadku długich serii użyj --pages-from, a do automatyzacji — --json. Narzędzie obsługuje proste, nieprzezroczyste strony rastrowe. Zakres nie obejmuje plików z nakładkami wektorowymi lub tekstowymi, przezroczystością ani złożoną grafiką strony.
+Odczytaj wyniki
+---------------
+Poprawny przykład przechodzi kontrolę. Przestawiony zwraca kod 1 i podaje problematyczne strony. Dla dłuższej serii użyj `--pages-from`; plik UTF-8 powinien mieć jedną ścieżkę w wierszu. Ścieżki względne liczone są od katalogu manifestu.
 
-Instrukcje instalacji, obsługiwany profil PDF i kody wyjścia znajdziesz w README.txt.
+Obsługiwany profil rysuje jeden nieprzezroczysty obraz na całą stronę. Porównuje zdekodowane próbki obrazu i ich położenie. Nie sprawdza wyglądu z zarządzaniem kolorem ani nie usuwa osadzonych metadanych autora. Przed udostępnieniem PDF sprawdź metadane. Kod 0 oznacza zgodność, 1 — błąd weryfikacji, 2 — nieprawidłowe użycie lub manifest.

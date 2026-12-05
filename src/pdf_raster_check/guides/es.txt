@@ -1,11 +1,15 @@
 PDF Raster Check
 
-Verifica un PDF compuesto únicamente por imágenes frente a las páginas PNG originales, en el orden indicado. Comprueba los píxeles decodificados y confirma que cada página dibuja una sola imagen sin rotar, recortar ni dejar márgenes: ocupa la página completa. Si una comprobación falla, el informe indica el número de página y el motivo.
+Verifica un PDF compuesto únicamente por imágenes frente a tus páginas PNG originales y en el mismo orden. El informe indica el número de página y el motivo si falla una comprobación.
 
-Prueba el ejemplo después de instalar las dependencias de demostración desde un repositorio clonado:
+Instalación y prueba
+Requiere Python 3.11 o posterior. En un entorno virtual, usa `python -m pip install .` desde el directorio de código fuente, o `python -m pip install ./FILE.whl` para instalar un wheel descargado. Instala `python -m pip install ".[demo]"` desde el código fuente para ejecutar el ejemplo sintético. El generador de ejemplos está en el archivo de código fuente y en el repositorio.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Usa --pages-from para una serie larga y --json para automatizar el proceso. La herramienta admite páginas ráster opacas sencillas. No admite pruebas con gráficos vectoriales o superposiciones de texto, transparencia ni gráficos complejos en las páginas.
+Lee los resultados
+El ejemplo coincidente se acepta. El ejemplo reordenado devuelve el estado de salida 1 e indica las páginas afectadas. Usa `--pages-from` para una serie más larga, con una ruta UTF-8 por línea. Las rutas relativas parten del directorio del manifiesto.
 
-Consulta README.txt para la instalación, el perfil de PDF admitido y los códigos de salida.
+El perfil compatible dibuja una imagen opaca que ocupa toda la página en cada página. Compara los píxeles de la imagen decodificada y su ubicación. No comprueba la apariencia con gestión de color ni elimina los metadatos de autor incrustados. Revisa los metadatos por separado antes de compartir un PDF. El estado de salida 0 significa que hay coincidencia; 1, que la verificación falló; y 2, que el uso o el manifiesto no son válidos.

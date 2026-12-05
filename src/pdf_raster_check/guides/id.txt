@@ -1,11 +1,18 @@
 PDF Raster Check
+================
 
-Verifikasi PDF yang hanya berisi gambar dengan membandingkannya terhadap halaman PNG asli sesuai urutan yang diberikan. Alat ini memeriksa piksel hasil dekode dan memastikan setiap halaman menampilkan satu gambar penuh halaman yang tidak diputar maupun dipotong. Jika pemeriksaan gagal, peninjau mendapat nomor halaman dan alasannya.
+Verifikasi PDF yang hanya berisi gambar dengan membandingkannya sesuai urutan terhadap halaman PNG asli Anda. Laporan menyebutkan nomor halaman dan alasan pemeriksaan gagal.
 
-Coba contoh dari repositori hasil kloning setelah menginstal dependensi demo:
+Instal dan coba
+---------------
+Memerlukan Python 3.11 atau yang lebih baru. Di lingkungan virtual, gunakan `python -m pip install .` dari direktori sumber, atau `python -m pip install ./FILE.whl` untuk wheel yang diunduh. Instal `python -m pip install ".[demo]"` dari sumber untuk menjalankan contoh sintetis. Generator contoh tersedia di arsip sumber dan repositori.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Gunakan --pages-from untuk rangkaian panjang dan --json untuk otomasi. Alat ini mendukung halaman raster sederhana yang opak. Proof dengan overlay vektor atau teks, transparansi, atau grafis halaman yang kompleks berada di luar cakupan.
+Baca hasilnya
+-------------
+Contoh yang cocok dinyatakan lulus. Contoh yang urutannya diubah menghasilkan status keluar 1 dan melaporkan halaman yang terdampak. Gunakan `--pages-from` untuk rangkaian yang lebih panjang dengan satu path UTF-8 per baris. Path relatif dimulai dari direktori manifest.
 
-Lihat README.txt untuk petunjuk instalasi, profil PDF yang didukung, dan kode keluar.
+Profil yang didukung menggambar satu gambar opak satu halaman penuh pada setiap halaman. Pemeriksaan membandingkan sampel gambar yang telah didekode dan penempatannya. Pemeriksaan ini tidak menilai tampilan dengan pengelolaan warna atau menghapus metadata penulis yang disematkan. Tinjau metadata secara terpisah sebelum membagikan PDF. Status keluar 0 berarti cocok, 1 berarti verifikasi gagal, dan 2 berarti penggunaan atau manifest tidak valid.

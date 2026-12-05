@@ -1,11 +1,18 @@
 PDF Raster Check
+================
 
-Yalnızca görüntü içeren bir PDF'yi, sağlanan sıradaki özgün PNG sayfalarıyla karşılaştırarak doğrulayın. Araç, çözümlenen pikselleri denetler ve her sayfada döndürülmemiş, kırpılmamış, sayfanın tamamını kaplayan tek bir görüntü bulunduğunu doğrular. Denetim başarısız olursa sayfa numarası ve nedeni bildirilir.
+Yalnızca görüntülerden oluşan bir PDF'yi özgün PNG sayfalarınızla sırayla karşılaştırarak doğrulayın. Raporda başarısız denetimin sayfa numarası ve nedeni belirtilir.
 
-Demo bağımlılıklarını kurduktan sonra klonlanmış depodaki örneği deneyin:
+Kurulum ve deneme
+-----------------
+Python 3.11 veya üzeri gerekir. Sanal ortamda kaynak dizininden `python -m pip install .` komutuyla kurun; indirilmiş bir wheel için `python -m pip install ./FILE.whl` komutunu kullanın. Sentetik örneği çalıştırmak için kaynaktan `python -m pip install ".[demo]"` komutuyla kurun. Örnek oluşturucu kaynak arşivinde ve depoda bulunur.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Uzun diziler için --pages-from, otomasyon için --json kullanın. Araç, basit ve opak raster sayfaları destekler. Vektör veya metin katmanları, saydamlık ya da karmaşık sayfa grafikleri içeren dosyalar bu kapsamın dışındadır.
+Sonuçları okuyun
+----------------
+Eşleşme örneği başarılı olur. Yeniden sıralanmış örnek 1 çıkış durumu döndürür ve etkilenen sayfaları bildirir. Her satırda bir UTF-8 yolu bulunan uzun bir dizi için `--pages-from` seçeneğini kullanın. Göreli yollar manifest dizinini temel alır.
 
-Kurulum, desteklenen PDF profili ve çıkış kodları için README.txt dosyasına bakın.
+Desteklenen profil, her sayfaya opak ve tam sayfa boyutunda bir görüntü çizer. Çözümlenmiş görüntü örneklerini ve yerleşimi karşılaştırır. Renk yönetimli görünümü denetlemez ve gömülü yazar üst verilerini kaldırmaz. PDF'yi paylaşmadan önce üst verileri ayrıca inceleyin. 0 çıkış durumu eşleşme, 1 doğrulama başarısız, 2 ise geçersiz kullanım veya manifest anlamına gelir.

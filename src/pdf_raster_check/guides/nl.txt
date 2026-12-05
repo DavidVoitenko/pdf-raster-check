@@ -1,11 +1,18 @@
-PDF Raster Check
+PDF-rastercontrole
+==================
 
-Controleer een PDF met uitsluitend afbeeldingen aan de hand van de oorspronkelijke PNG-pagina’s, in de opgegeven volgorde. De tool controleert de gedecodeerde pixels en bevestigt dat elke pagina één ongedraaide, niet-bijgesneden afbeelding over de volledige pagina weergeeft. Als een controle mislukt, vermeldt het rapport het paginanummer en de reden.
+Controleer een PDF met uitsluitend afbeeldingen aan de hand van de oorspronkelijke PNG-pagina's, in de juiste volgorde. Het rapport vermeldt het paginanummer en de reden waarom een controle is mislukt.
 
-Probeer het voorbeeld nadat je de demo-afhankelijkheden vanuit een gekloonde repository hebt geïnstalleerd:
+Installeren en proberen
+-----------------------
+Vereist Python 3.11 of hoger. Gebruik in een virtuele omgeving `python -m pip install .` vanuit de bronmap, of `python -m pip install ./FILE.whl` voor een gedownloade wheel. Installeer vanuit de broncode `python -m pip install ".[demo]"` om het synthetische voorbeeld uit te voeren. De voorbeeldgenerator staat in het bronarchief en de repository.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Gebruik --pages-from voor een lange reeks en --json voor automatisering. De tool ondersteunt eenvoudige, ondoorzichtige rasterpagina’s. Proefbestanden met vector- of tekstoverlays, transparantie of complexe paginagrafiek vallen buiten het bereik.
+Resultaten lezen
+----------------
+Het overeenkomende voorbeeld slaagt. Het opnieuw geordende voorbeeld retourneert exitstatus 1 en vermeldt de betreffende pagina's. Gebruik `--pages-from` voor een langere reeks met één UTF-8-pad per regel. Relatieve paden beginnen bij de manifestmap.
 
-Zie README.txt voor installatie, het ondersteunde PDF-profiel en exitcodes.
+Het ondersteunde profiel rendert één ondoorzichtige afbeelding op volledige pagina per pagina. Het vergelijkt de gedecodeerde beeldsamples en de plaatsing. Het controleert niet het kleurbeheerde uiterlijk en verwijdert geen ingesloten auteursmetadata. Controleer metadata afzonderlijk voordat je een PDF deelt. Exitstatus 0 betekent een overeenkomst, 1 een mislukte verificatie en 2 ongeldig gebruik of een ongeldig manifest.

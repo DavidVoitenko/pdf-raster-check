@@ -1,11 +1,15 @@
 PDF Raster Check
 
-Compare um PDF somente com imagens com as páginas PNG originais, na ordem fornecida. A ferramenta verifica os pixels decodificados e confirma que cada página desenha uma única imagem sem rotação, sem recorte e ocupando a página inteira. Quando uma verificação falha, o relatório informa o número da página e o motivo.
+Verifique um PDF somente com imagens em relação às páginas PNG originais e na ordem indicada. Se uma verificação falhar, o relatório informa o número da página e o motivo.
 
-Experimente o exemplo após instalar as dependências de demonstração a partir de um repositório clonado:
+Instalação e teste
+Requer Python 3.11 ou posterior. Em um ambiente virtual, use `python -m pip install .` a partir do diretório do código-fonte ou `python -m pip install ./FILE.whl` para instalar um wheel baixado. Instale `python -m pip install ".[demo]"` a partir do código-fonte para executar o exemplo sintético. O gerador do exemplo está no arquivo de código-fonte e no repositório.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Use --pages-from para uma série longa e --json para automação. A ferramenta oferece suporte a páginas raster opacas simples. Arquivos de prova com vetores ou sobreposições de texto, transparência ou elementos gráficos complexos estão fora do escopo.
+Leia os resultados
+O exemplo correspondente é aprovado. O exemplo reordenado retorna o status de saída 1 e informa as páginas afetadas. Use `--pages-from` para uma série mais longa, com um caminho UTF-8 por linha. Caminhos relativos partem do diretório do manifesto.
 
-Consulte README.txt para ver a instalação, o perfil de PDF compatível e os códigos de saída.
+O perfil compatível desenha uma imagem opaca que ocupa a página inteira em cada página. A ferramenta compara as amostras da imagem decodificada e seu posicionamento. Não verifica a aparência com gerenciamento de cores nem remove metadados de autoria incorporados. Revise os metadados separadamente antes de compartilhar um PDF. O status de saída 0 indica correspondência, 1 indica falha na verificação e 2 indica uso inválido ou manifesto inválido.

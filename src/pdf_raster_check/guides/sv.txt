@@ -1,11 +1,18 @@
 PDF Raster Check
+================
 
-Verifiera en PDF som bara innehåller bilder mot dina ursprungliga PNG-sidor i den angivna ordningen. Verktyget kontrollerar de avkodade pixlarna och bekräftar att varje sida visar en enda oroterad, obeskuren bild som täcker hela sidan. Om en kontroll misslyckas anger rapporten sidnummer och orsak.
+Kontrollera en PDF som enbart innehåller bilder mot dina ursprungliga PNG-sidor i rätt ordning. Rapporten anger sidnumret och orsaken till en misslyckad kontroll.
 
-Prova exemplet efter att du har installerat demoberoendena från en klonad kodkopia:
+Installera och prova
+--------------------
+Kräver Python 3.11 eller senare. Installera i en virtuell miljö med `python -m pip install .` från källkatalogen, eller använd `python -m pip install ./FILE.whl` för ett hämtat wheel. Installera `python -m pip install ".[demo]"` från källan för att köra det syntetiska exemplet. Exempelgeneratorn finns i källarkivet och repot.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Använd --pages-from för en lång serie och --json för automatisering. Verktyget stöder enkla, ogenomskinliga rasterbilder på sidorna. Kontrollfiler med vektorgrafik eller textöverlägg, transparens eller komplex sidgrafik ligger utanför omfattningen.
+Läs resultaten
+--------------
+Matchningsexemplet godkänns. Exemplet med omordnade sidor returnerar avslutsstatus 1 och rapporterar de berörda sidorna. Använd `--pages-from` för en längre serie med en UTF-8-sökväg per rad. Relativa sökvägar utgår från manifestkatalogen.
 
-Se README.txt för installation, PDF-profilen som stöds och slutkoder.
+Den profil som stöds ritar en ogenomskinlig helsidesbild per sida. Den jämför avkodade bildprover och placering. Den kontrollerar inte det färghanterade utseendet och tar inte bort inbäddade författarmetadata. Granska metadata separat innan du delar en PDF. Avslutsstatus 0 betyder matchning, 1 betyder att verifieringen misslyckades och 2 betyder ogiltig användning eller manifest.

@@ -1,11 +1,18 @@
 PDF Raster Check
+================
 
-I-verify ang image-only na PDF laban sa mga orihinal na PNG page ayon sa ibinigay na pagkakasunod-sunod. Sinusuri ng tool ang mga na-decode na pixel at tinitiyak na iisang hindi iniikot, hindi kino-crop, at buong-pahinang larawan ang iginuguhit sa bawat page. Kapag pumalya ang pagsusuri, makikita ng reviewer ang numero ng page at dahilan.
+Iberipika ang PDF na puro larawan laban sa orihinal mong mga PNG page ayon sa pagkakasunod-sunod. Isinasaad sa report ang numero ng pahina at dahilan ng nabigong pagsusuri.
 
-Subukan ang sample mula sa na-clone na repository pagkatapos i-install ang mga demo dependency:
+Mag-install at sumubok
+----------------------
+Kailangan ang Python 3.11 o mas bago. Sa isang virtual environment, gamitin ang `python -m pip install .` mula sa source directory, o ang `python -m pip install ./FILE.whl` para sa na-download na wheel. I-install ang `python -m pip install ".[demo]"` mula sa source para patakbuhin ang synthetic na halimbawa. Nasa source archive at repository ang example generator.
+
   python examples/make_demo.py demo
   pdf-raster-check demo/book.pdf demo/page-01.png demo/page-02.png
+  pdf-raster-check --json --pages-from demo/pages.txt demo/reordered.pdf
 
-Gamitin ang --pages-from para sa mahabang serye at --json para sa automation. Sinusuportahan ng tool ang simple at opaque na raster page. Hindi saklaw nito ang mga proof na may vector o text overlay, transparency, o kumplikadong graphics sa page.
+Unawain ang mga resulta
+-----------------------
+Pumapasa ang matching na halimbawa. Nagbabalik ng exit status 1 ang inayos-muli na halimbawa at iniuulat ang mga apektadong pahina. Gamitin ang `--pages-from` para sa mas mahabang serye na may isang UTF-8 path sa bawat linya. Nagsisimula ang mga relative path sa directory ng manifest.
 
-Tingnan ang README.txt para sa pag-install, suportadong PDF profile, at mga exit code.
+Sinusuportahan ng profile ang isang opaque at full-page na larawan sa bawat pahina. Inihahambing nito ang mga na-decode na sample ng larawan at ang pagkakalagay nito. Hindi nito sinusuri ang color-managed na hitsura o inaalis ang naka-embed na metadata ng may-akda. Suriin nang hiwalay ang metadata bago magbahagi ng PDF. Ang exit status na 0 ay nangangahulugang tugma, 1 ay nangangahulugang nabigo ang beripikasyon, at 2 ay nangangahulugang maling paggamit o manifest.
