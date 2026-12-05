@@ -348,8 +348,8 @@ def _read_image_samples(
 
 def _read_original(original: Path) -> tuple[tuple[int, int], bytes]:
     with original.open("rb") as source:
-        with Image.open(source) as image:
-            if image.format != "PNG" or getattr(image, "n_frames", 1) != 1:
+        with Image.open(source, formats=("PNG",)) as image:
+            if getattr(image, "n_frames", 1) != 1:
                 raise Unsupported(
                     "unsupported_original", "Expected a single-frame PNG original."
                 )
@@ -364,7 +364,7 @@ def _read_original(original: Path) -> tuple[tuple[int, int], bytes]:
         source.seek(-len(PNG_IEND), SEEK_END)
         if source.read(len(PNG_IEND)) != PNG_IEND:
             raise ValueError("The PNG original has an invalid IEND trailer.")
-        with Image.open(source) as image:
+        with Image.open(source, formats=("PNG",)) as image:
             has_alpha = "A" in image.getbands() or "transparency" in image.info
             if has_alpha and image.convert("RGBA").getchannel("A").getextrema() != (
                 255,

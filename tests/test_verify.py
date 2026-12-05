@@ -278,6 +278,12 @@ class VerifyTests(unittest.TestCase):
         self.write_pdf([self.first])
         self.assertEqual(self.findings([transparent]), [("unsupported_original", 1)])
 
+    def test_jpeg_with_png_filename_is_rejected(self):
+        renamed_jpeg = self.folder / "renamed.png"
+        Image.new("RGB", (13, 17), (11, 92, 176)).save(renamed_jpeg, format="JPEG")
+        self.write_pdf([self.first])
+        self.assertEqual(self.findings([renamed_jpeg]), [("invalid_original", 1)])
+
     def test_unreadable_pdf_and_original_are_reported(self):
         self.pdf.write_bytes(b"not a PDF")
         self.assertEqual(self.findings([self.first]), [("invalid_pdf", None)])

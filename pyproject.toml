@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Davyd Voitenko"}]
-dependencies = ["pypdf>=6.0,<7", "Pillow>=11,<14"]
+dependencies = ["pypdf>=7.2,<8", "Pillow>=13,<14"]
 
 [project.optional-dependencies]
 demo = ["reportlab>=4,<5"]
